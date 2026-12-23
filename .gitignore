@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+engine/models/
+engine/samples/
+engine/out*.mp4
+engine/out*.json
+node_modules/
+.expo/
+dist/
+.env*
+.claude/
+CLAUDE.md
