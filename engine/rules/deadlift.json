@@ -1,0 +1,17 @@
+{
+  "exercise": "deadlift",
+  "name": "Deadlift",
+  "camera_view": "side",
+  "camera_hint": "Place the phone at hip height, side on, with your whole body in frame.",
+  "rep_angle": { "joint": "hip", "top": 160, "bottom": 110, "starts": "bottom" },
+  "partial_message": "Rep not counted: hinge lower",
+  "checks": [
+    { "id": "hinge", "type": "min_angle", "angle": "knee", "min": 90, "message": "Push your hips back, not down" },
+    { "id": "bar_close", "type": "max_angle", "angle": "arm_vs_vertical", "max": 25, "message": "Keep the bar close" }
+  ],
+  "signature": [
+    { "feature": "trunk_vs_vertical", "peak_min": 45 },
+    { "feature": "knee", "low_min": 101 },
+    { "feature": "stride", "peak_max": 1 }
+  ]
+}

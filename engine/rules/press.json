@@ -1,0 +1,16 @@
+{
+  "exercise": "press",
+  "name": "Overhead press",
+  "camera_view": "side",
+  "camera_hint": "Place the phone at chest height, side on, with your hips and raised hands in frame.",
+  "rep_angle": { "joint": "shoulder", "top": 150, "bottom": 80, "starts": "bottom" },
+  "partial_message": "Rep not counted: lower it to your shoulders",
+  "checks": [
+    { "id": "full_range", "type": "reach_angle", "angle": "elbow", "max": 90, "message": "Lower it to your shoulders" },
+    { "id": "lean_back", "type": "max_angle", "angle": "trunk_vs_vertical", "max": 20, "message": "Don't lean back" }
+  ],
+  "signature": [
+    { "feature": "trunk_vs_vertical", "peak_max": 45 },
+    { "still": "shoulder_y", "moving": "wrist_y" }
+  ]
+}

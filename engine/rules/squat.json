@@ -1,0 +1,16 @@
+{
+  "exercise": "squat",
+  "name": "Squat",
+  "camera_view": "side",
+  "camera_hint": "Place the phone at hip height, side on, with your whole body in frame.",
+  "rep_angle": { "joint": "knee", "top": 160, "bottom": 100 },
+  "partial_message": "Rep not counted: go deeper",
+  "checks": [
+    { "id": "depth", "type": "hip_below_knee", "tolerance": 0.1, "message": "Go deeper" },
+    { "id": "trunk_lean", "type": "max_angle", "angle": "trunk_vs_vertical", "max": 45, "message": "Keep your chest up" }
+  ],
+  "signature": [
+    { "feature": "trunk_vs_vertical", "peak_max": 70 },
+    { "feature": "stride", "peak_max": 1 }
+  ]
+}

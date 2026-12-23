@@ -1,0 +1,16 @@
+{
+  "exercise": "bench",
+  "name": "Bench press",
+  "camera_view": "side",
+  "camera_hint": "Place the phone at bench height, side on, with your arm and hips in frame.",
+  "rep_angle": { "joint": "elbow", "top": 150, "bottom": 95 },
+  "partial_message": "Rep not counted: lower the bar to your chest",
+  "checks": [
+    { "id": "full_range", "type": "reach_angle", "angle": "elbow", "max": 85, "message": "Lower the bar to your chest" },
+    { "id": "forearm", "type": "max_angle", "angle": "forearm_vs_vertical", "max": 30, "message": "Keep your wrists over your elbows" }
+  ],
+  "signature": [
+    { "feature": "trunk_vs_vertical", "low_min": 50 },
+    { "still": "shoulder_y", "moving": "wrist_y" }
+  ]
+}

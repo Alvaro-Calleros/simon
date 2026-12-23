@@ -1,0 +1,17 @@
+{
+  "exercise": "curl",
+  "name": "Biceps curl",
+  "camera_view": "side",
+  "camera_hint": "Place the phone at waist height, side on, with your hips and arm in frame.",
+  "rep_angle": { "joint": "elbow", "top": 150, "bottom": 75 },
+  "partial_message": "Rep not counted: curl higher",
+  "checks": [
+    { "id": "full_range", "type": "reach_angle", "angle": "elbow", "max": 60, "message": "Curl all the way up" },
+    { "id": "swing", "type": "max_angle", "angle": "trunk_vs_vertical", "max": 20, "message": "Stop swinging your body" }
+  ],
+  "signature": [
+    { "feature": "trunk_vs_vertical", "peak_max": 45 },
+    { "feature": "shoulder", "peak_max": 70 },
+    { "still": "shoulder_y", "moving": "wrist_y" }
+  ]
+}

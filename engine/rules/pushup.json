@@ -1,0 +1,16 @@
+{
+  "exercise": "pushup",
+  "name": "Push-up",
+  "camera_view": "side",
+  "camera_hint": "Place the phone low, side on, with your whole body in frame.",
+  "rep_angle": { "joint": "elbow", "top": 150, "bottom": 100 },
+  "partial_message": "Rep not counted: lower your chest more",
+  "checks": [
+    { "id": "full_range", "type": "reach_angle", "angle": "elbow", "max": 90, "message": "Lower your chest more" },
+    { "id": "body_line", "type": "min_angle", "angle": "hip", "min": 155, "message": "Keep your hips in line" }
+  ],
+  "signature": [
+    { "feature": "trunk_vs_vertical", "low_min": 50 },
+    { "still": "wrist_y", "moving": "shoulder_y" }
+  ]
+}

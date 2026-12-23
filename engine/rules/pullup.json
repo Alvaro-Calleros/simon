@@ -1,0 +1,17 @@
+{
+  "exercise": "pullup",
+  "name": "Pull-up",
+  "camera_view": "front",
+  "camera_hint": "Place the phone in front of the bar with your hands and hips in frame.",
+  "rep_angle": { "joint": "elbow", "top": 150, "bottom": 90 },
+  "partial_message": "Rep not counted: pull higher",
+  "checks": [
+    { "id": "chin_over_bar", "type": "chin_above_hands", "tolerance": 0.05, "message": "Get your chin over the bar" },
+    { "id": "swing", "type": "max_angle", "angle": "trunk_vs_vertical", "max": 25, "message": "Stop swinging" }
+  ],
+  "signature": [
+    { "feature": "trunk_vs_vertical", "peak_max": 45 },
+    { "feature": "hand_height", "low_min": -0.2 },
+    { "still": "wrist_y", "moving": "shoulder_y" }
+  ]
+}
