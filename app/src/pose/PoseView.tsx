@@ -1,16 +1,22 @@
+import { isRunningInExpoGo } from 'expo'
 import { useImperativeHandle, useMemo, useRef } from 'react'
-import { StyleSheet } from 'react-native'
+import { Platform, StyleSheet } from 'react-native'
 import { WebView } from 'react-native-webview'
 import { colors } from '../theme.ts'
-import { buildPosePage } from './posePage.ts'
+import { BUNDLED_ASSETS_URL, buildPosePage, bundledAssets, onlineAssets } from './posePage.ts'
 import type { PoseViewProps } from './protocol.ts'
+
+const isBundled = Platform.OS === 'android' && !isRunningInExpoGo()
 
 const crashed = { type: 'error', message: 'The camera view stopped. Try again.' } as const
 
-/** Expo Go has no native MediaPipe, so detection runs in a WebView. The https baseUrl is what enables the camera. */
+/** Detection runs in a WebView, the only option in Expo Go. The base URL must be one that Chromium trusts with the camera. */
 export const PoseView = ({ source, onMessage, ref }: PoseViewProps) => {
   const webView = useRef<WebView<object>>(null)
-  const page = useMemo(() => ({ html: buildPosePage(source), baseUrl: 'https://localhost/' }), [source])
+  const page = useMemo(() => ({
+    html: buildPosePage(source, isBundled ? bundledAssets : onlineAssets),
+    baseUrl: isBundled ? BUNDLED_ASSETS_URL : 'https://localhost/',
+  }), [source])
 
   useImperativeHandle(ref, () => ({
     send: (command) => webView.current?.injectJavaScript(`window.simon?.(${JSON.stringify(command)}); true`),
@@ -24,6 +30,8 @@ export const PoseView = ({ source, onMessage, ref }: PoseViewProps) => {
       onMessage={(event) => onMessage(JSON.parse(event.nativeEvent.data))}
       onRenderProcessGone={() => onMessage(crashed)}
       onContentProcessDidTerminate={() => onMessage(crashed)}
+      allowFileAccess={isBundled}
+      allowFileAccessFromFileURLs={isBundled}
       allowsInlineMediaPlayback
       mediaPlaybackRequiresUserAction={false}
       mediaCapturePermissionGrantType="grant"

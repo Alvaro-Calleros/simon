@@ -80,7 +80,7 @@ export const MoreScreen = ({ sessions, onClear }: { sessions: Session[]; onClear
       </Card>
       <Card>
         <Heading>Your video stays here</Heading>
-        <Muted>Simon reads your movement on the phone. Video is never uploaded or saved. You need internet to load the pose model.</Muted>
+        <Muted>Simon reads your movement on the phone. Video is never uploaded or saved.</Muted>
       </Card>
       {sessions.length > 0 && (
         <Card>

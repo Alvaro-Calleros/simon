@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
-import { buildPosePage } from './posePage.ts'
+import { buildPosePage, onlineAssets } from './posePage.ts'
 import type { PoseCommand, PoseViewProps } from './protocol.ts'
 
 type PoseWindow = Window & { simon?: (command: PoseCommand) => void }
@@ -7,7 +7,7 @@ type PoseWindow = Window & { simon?: (command: PoseCommand) => void }
 /** Same page in an iframe, so the app can be tested on the desktop. */
 export const PoseView = ({ source, onMessage, ref }: PoseViewProps) => {
   const frame = useRef<HTMLIFrameElement>(null)
-  const page = useMemo(() => buildPosePage(source), [source])
+  const page = useMemo(() => buildPosePage(source, onlineAssets), [source])
 
   useImperativeHandle(ref, () => ({
     send: (command) => (frame.current?.contentWindow as PoseWindow | null)?.simon?.(command),

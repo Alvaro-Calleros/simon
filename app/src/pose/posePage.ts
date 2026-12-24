@@ -1,13 +1,30 @@
 import type { PoseSource } from './protocol.ts'
 
+export type PoseAssets = { bundle: string; wasm: string; model: (variant: 'full' | 'lite') => string }
+
 const TASKS_VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0'
 const MODELS = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker'
+
+/** For Expo Go and the browser, which cannot read files from an APK. */
+export const onlineAssets: PoseAssets = {
+  bundle: `${TASKS_VISION}/vision_bundle.mjs`,
+  wasm: `${TASKS_VISION}/wasm/vision_wasm_internal`,
+  model: (variant) => `${MODELS}/pose_landmarker_${variant}/float16/1/pose_landmarker_${variant}.task`,
+}
+
+/** Copied into the APK by plugins/withPoseAssets.js. */
+export const BUNDLED_ASSETS_URL = 'file:///android_asset/pose/'
+export const bundledAssets: PoseAssets = {
+  bundle: `${BUNDLED_ASSETS_URL}vision_bundle.mjs`,
+  wasm: `${BUNDLED_ASSETS_URL}vision_wasm_internal`,
+  model: (variant) => `${BUNDLED_ASSETS_URL}pose_landmarker_${variant}.task`,
+}
 
 // connect-src leaves out odml.pa.googleapis.com on purpose: MediaPipe posts usage metrics there
 const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
-  "script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net",
-  'connect-src blob: data: https://cdn.jsdelivr.net https://storage.googleapis.com',
+  "script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:",
+  'connect-src blob: data: file: https://cdn.jsdelivr.net https://storage.googleapis.com',
   "style-src 'unsafe-inline'",
   'media-src blob:',
   'img-src blob: data:',
@@ -15,7 +32,7 @@ const CONTENT_SECURITY_POLICY = [
 ].join('; ')
 
 /** Self-contained page that turns camera or video frames into landmarks. It does no counting and no rules. */
-export const buildPosePage = (source: PoseSource) => `<!doctype html>
+export const buildPosePage = (source: PoseSource, assets: PoseAssets) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -72,12 +89,35 @@ const send = (message) => {
 const setStatus = (status) => send({ type: 'status', status })
 const fail = (message) => { looping = false; send({ type: 'error', message }) }
 
+const MODEL_URLS = ${JSON.stringify({ full: assets.model('full'), lite: assets.model('lite') })}
+
+// fetch() cannot read files packed in the app, XMLHttpRequest can
+const download = (url) => new Promise((resolve, reject) => {
+  const request = new XMLHttpRequest()
+  request.open('GET', url)
+  request.responseType = 'arraybuffer'
+  request.onload = () => (request.response?.byteLength && request.status < 400 ? resolve(request.response) : reject(new Error('Could not load ' + url)))
+  request.onerror = () => reject(new Error('Could not load ' + url))
+  request.send()
+})
+const toBlobUrl = async (url, type) => URL.createObjectURL(new Blob([await download(url)], { type }))
+
+let library
+const loadLibrary = async () => {
+  const [bundle, wasmLoaderPath, wasmBinaryPath] = await Promise.all([
+    toBlobUrl('${assets.bundle}', 'text/javascript'),
+    toBlobUrl('${assets.wasm}.js', 'text/javascript'),
+    toBlobUrl('${assets.wasm}.wasm', 'application/wasm'),
+  ])
+  const { PoseLandmarker } = await import(bundle)
+  return { PoseLandmarker, fileset: { wasmLoaderPath, wasmBinaryPath } }
+}
+
 const loadLandmarker = async (nextVariant, nextDelegate) => {
-  const { FilesetResolver, PoseLandmarker } = await import('${TASKS_VISION}/vision_bundle.mjs')
-  const fileset = await FilesetResolver.forVisionTasks('${TASKS_VISION}/wasm')
-  const next = await PoseLandmarker.createFromOptions(fileset, {
+  library ??= await loadLibrary()
+  const next = await library.PoseLandmarker.createFromOptions(library.fileset, {
     baseOptions: {
-      modelAssetPath: '${MODELS}/pose_landmarker_' + nextVariant + '/float16/1/pose_landmarker_' + nextVariant + '.task',
+      modelAssetBuffer: new Uint8Array(await download(MODEL_URLS[nextVariant])),
       delegate: nextDelegate,
     },
     runningMode: 'VIDEO',
@@ -236,8 +276,8 @@ try {
   try { await loadLandmarker('full', 'GPU') } catch { await loadLandmarker('lite', 'CPU') }
   if (SOURCE === 'camera') await startCamera()
   else { picker.hidden = false; setStatus('ready') }
-} catch {
-  fail('Could not load the pose model. Check your internet connection and try again.')
+} catch (error) {
+  fail('Could not load the pose model: ' + error.message)
 }
 </script>
 </body>
