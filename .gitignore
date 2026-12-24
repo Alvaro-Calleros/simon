@@ -8,6 +8,10 @@ engine/out*.json
 node_modules/
 .expo/
 dist/
+app/models/
+app/android/
+app/ios/
+*.apk
 .env*
 .claude/
 CLAUDE.md
