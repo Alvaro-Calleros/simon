@@ -4,6 +4,9 @@ Newest first.
 
 | Date | Decision | Discarded alternative | Why |
 | --- | --- | --- | --- |
+| 2026-12-23 | Build a standalone Android APK locally | Expo cloud builds | Needs no account, and the APK can be tested on this PC first |
+| 2026-12-23 | Pack MediaPipe and both models inside the APK | Keep downloading them | Works in a gym without signal. Expo Go still downloads them, because it cannot read files from an APK |
+| 2026-12-23 | Generate `app/android` with Expo and keep it out of git | Edit the native project by hand | Native changes live in `app.json` and `app/plugins`, so upgrades stay simple |
 | 2026-12-23 | Speak with `expo-speech`, the voice built into the phone | Recorded audio or a cloud voice | No cost or backend, works in Expo Go, and any new message can be spoken |
 | 2026-12-23 | Each phrase cuts off the previous one, and a repeated correction is said once every three reps | Queue every phrase | A rep takes about 2 seconds, so a queue would lag behind and nag |
 | 2026-12-23 | Count incomplete reps in both engines and save them with the set | Only show the message live | The results did not explain why a rep was missing |
