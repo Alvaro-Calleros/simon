@@ -6,8 +6,16 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "ios": { "supportsTablet": true },
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {
+      "package": "app.simon.fitness",
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -15,7 +23,20 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
-    "web": { "favicon": "./assets/favicon.png", "bundler": "metro" },
-    "plugins": [["expo-camera", { "cameraPermission": "Simon uses the camera to count your reps and check your form.", "recordAudioAndroid": false }]]
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Simon uses the camera to count your reps and check your form.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "./plugins/withPoseAssets",
+      "./plugins/withLongPaths"
+    ]
   }
 }
