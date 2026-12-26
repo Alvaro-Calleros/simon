@@ -2,6 +2,12 @@
 
 A fitness app that counts your reps and corrects your form in real time using your phone's camera. It covers 8 exercises: squat, lunge, deadlift, push-up, pull-up, bench press, overhead press and biceps curl.
 
+## Download
+
+**[Download Simon for Android (APK, 69 MB)](https://github.com/Alvaro-Calleros/simon/releases/download/v1.0.0/simon.apk)**
+
+Open the file on your phone and allow installs from that source. It needs Android 7 or newer and works offline. This is an early version, and the form checks are still being calibrated.
+
 ## Technologies
 
 | Part | Built with |
